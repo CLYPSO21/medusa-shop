@@ -5,7 +5,10 @@ from flask import Flask, render_template, request, jsonify, session, redirect, u
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "medusa-shop-secret-key-2026")
+app.secret_key = os.environ.get("SECRET_KEY", "medusa-shop-secret-key-2026-stable")
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "medusa123")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -398,7 +401,7 @@ def admin_logout():
 @app.route("/api/admin/products", methods=["POST"])
 def admin_add_product():
     if not is_admin():
-        return jsonify({"ok": False, "error": "Yetkisiz erişim."}), 401
+        return jsonify({"ok": False, "error": "Oturum düşmüş (401). Admin panelden tekrar giriş yap."}), 401
 
     products, orders, custom_cats = load_store_data()
 
@@ -470,7 +473,7 @@ def admin_add_product():
 @app.route("/api/admin/products/<int:product_id>", methods=["DELETE"])
 def admin_delete_product(product_id):
     if not is_admin():
-        return jsonify({"ok": False, "error": "Yetkisiz erişim."}), 401
+        return jsonify({"ok": False, "error": "Oturum düşmüş (401). Admin panelden tekrar giriş yap."}), 401
 
     products, orders, custom_cats = load_store_data()
     before = len(products)
