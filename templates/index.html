@@ -24,6 +24,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
+      touch-action: manipulation;
     }
 
     a { text-decoration: none; color: inherit; }
@@ -229,12 +230,8 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .product-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+      position: relative;
+      z-index: 1;
     }
 
     .img-wrap {
@@ -248,6 +245,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      pointer-events: none;
     }
 
     .badge {
@@ -260,6 +258,7 @@
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 6px;
+      pointer-events: none;
     }
 
     .p-body {
@@ -268,6 +267,8 @@
       flex-direction: column;
       flex: 1;
       gap: 6px;
+      position: relative;
+      z-index: 2;
     }
 
     .p-cat { font-size: 11px; color: var(--muted); font-weight: 600; }
@@ -291,7 +292,7 @@
     .add-btn {
       margin-top: 8px;
       width: 100%;
-      padding: 9px;
+      padding: 11px;
       border: none;
       border-radius: 8px;
       background: var(--primary);
@@ -299,9 +300,14 @@
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
+      position: relative;
+      z-index: 5;
+      -webkit-tap-highlight-color: rgba(242, 122, 26, 0.35);
     }
 
-    .add-btn:hover { background: var(--primary-dark); }
+    .add-btn:active, .add-btn.added {
+      background: var(--success);
+    }
 
     .drawer-backdrop {
       position: fixed;
@@ -355,8 +361,8 @@
 
     .qty-box { display: flex; align-items: center; gap: 6px; }
     .qty-box button {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 6px;
       border: 1px solid var(--border);
       background: #fff;
@@ -652,30 +658,56 @@
     let selectedCat = "Tümü";
 
     function getCart() {
-      try { return JSON.parse(localStorage.getItem(CART_KEY) || "[]"); }
-      catch { return []; }
+      try {
+        const parsed = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
     }
 
     function saveCart(cart) {
-      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      try {
+        localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      } catch {}
       renderCart();
     }
 
-    function addToCart(id) {
+    function addToCart(id, btnEl) {
       const prod = allProducts.find(p => Number(p.id) === Number(id));
       if (!prod) return;
       const cart = getCart();
       const found = cart.find(item => Number(item.id) === Number(id));
-      if (found) found.qty += 1;
-      else cart.push({ id: prod.id, title: prod.title, price: Number(prod.price) || 0, qty: 1 });
+      if (found) {
+        found.qty = (Number(found.qty) || 0) + 1;
+      } else {
+        cart.push({
+          id: prod.id,
+          title: prod.title,
+          price: Number(prod.price) || 0,
+          qty: 1
+        });
+      }
       saveCart(cart);
+
+      if (btnEl) {
+        const oldText = btnEl.textContent;
+        btnEl.textContent = "Sepete Eklendi ✓";
+        btnEl.classList.add("added");
+        setTimeout(() => {
+          btnEl.textContent = oldText;
+          btnEl.classList.remove("added");
+        }, 700);
+      }
     }
 
     function updateQty(id, delta) {
       const cart = getCart().map(item => {
-        if (Number(item.id) === Number(id)) return { ...item, qty: item.qty + delta };
+        if (Number(item.id) === Number(id)) {
+          return { ...item, qty: (Number(item.qty) || 0) + delta };
+        }
         return item;
-      }).filter(item => item.qty > 0);
+      }).filter(item => (Number(item.qty) || 0) > 0);
       saveCart(cart);
     }
 
@@ -696,21 +728,3 @@
       if (!cart.length) {
         itemsEl.innerHTML = `<p style="color:#666; font-size:13px;">Sepetiniz şu an boş.</p>`;
         return;
-      }
-
-      itemsEl.innerHTML = cart.map(item => `
-        <div class="cart-item">
-          <div>
-            <div style="font-size:13px; font-weight:700;">${item.title}</div>
-            <div style="font-size:12px; color:#f27a1a; font-weight:700;">${((Number(item.price) || 0) * (Number(item.qty) || 0)).toFixed(2)} TL</div>
-          </div>
-          <div class="qty-box">
-            <button type="button" onclick="updateQty(${item.id}, -1)">-</button>
-            <span style="font-size:13px; font-weight:700;">${item.qty}</span>
-            <button type="button" onclick="updateQty(${item.id}, 1)">+</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    functi
