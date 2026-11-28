@@ -2,6 +2,7 @@ import json
 import os
 import uuid
 from flask import Flask, render_template, request, jsonify, session, redirect, url_for
+from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "medusa-shop-secret-key-2026")
@@ -9,6 +10,10 @@ ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "medusa123")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(BASE_DIR, "store_data.json")
+UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
 
 DEFAULT_CATEGORIES = [
     "Oyun & Ekipman",
@@ -191,6 +196,26 @@ MEMORY_STATE = {
     "orders": [],
     "custom_categories": []
 }
+
+
+def allowed_file(filename):
+    if not filename or "." not in filename:
+        return True
+    ext = filename.rsplit(".", 1)[1].lower()
+    return ext in ALLOWED_EXTENSIONS
+
+
+def save_uploaded_image(file_storage):
+    if not file_storage or not file_storage.filename:
+        return None
+    if not allowed_file(file_storage.filename):
+        return None
+    raw_name = secure_filename(file_storage.filename)
+    ext = raw_name.rsplit(".", 1)[1].lower() if "." in raw_name else "jpg"
+    unique_name = f"{uuid.uuid4().hex[:12]}.{ext}"
+    save_path = os.path.join(UPLOAD_FOLDER, unique_name)
+    file_storage.save(save_path)
+    return f"/static/uploads/{unique_name}"
 
 
 def load_store_data():
@@ -376,23 +401,44 @@ def admin_add_product():
         return jsonify({"ok": False, "error": "Yetkisiz erişim."}), 401
 
     products, orders, custom_cats = load_store_data()
-    data = request.get_json(silent=True) or {}
 
-    title = (data.get("title") or "").strip()
-    category = (data.get("category") or "Genel").strip() or "Genel"
-    description = (data.get("description") or "Kaliteli ve özenle seçilmiş ürün.").strip()
-    badge = (data.get("badge") or "Kargo Bedava").strip() or "Kargo Bedava"
-    fast_delivery = bool(data.get("fast_delivery", True))
-    image = (data.get("image") or "").strip()
+    if request.content_type and "multipart/form-data" in request.content_type:
+        form = request.form
+        uploaded_file = request.files.get("image_file")
+        saved_img_path = save_uploaded_image(uploaded_file)
+        raw_image_url = (form.get("image") or "").strip()
+        title = (form.get("title") or "").strip()
+        category = (form.get("category") or "Genel").strip() or "Genel"
+        description = (form.get("description") or "Kaliteli ve özenle seçilmiş ürün.").strip()
+        badge = (form.get("badge") or "Kargo Bedava").strip() or "Kargo Bedava"
+        fast_delivery = True
+        price_raw = form.get("price")
+        old_price_raw = form.get("old_price")
+        rating_raw = form.get("rating") or 4.8
+    else:
+        data = request.get_json(silent=True) or {}
+        saved_img_path = None
+        raw_image_url = (data.get("image") or "").strip()
+        title = (data.get("title") or "").strip()
+        category = (data.get("category") or "Genel").strip() or "Genel"
+        description = (data.get("description") or "Kaliteli ve özenle seçilmiş ürün.").strip()
+        badge = (data.get("badge") or "Kargo Bedava").strip() or "Kargo Bedava"
+        fast_delivery = bool(data.get("fast_delivery", True))
+        price_raw = data.get("price")
+        old_price_raw = data.get("old_price")
+        rating_raw = data.get("rating") or 4.8
 
-    if not image.startswith(("http://", "https://")):
+    if saved_img_path:
+        image = saved_img_path
+    elif raw_image_url.startswith(("http://", "https://", "/static/")):
+        image = raw_image_url
+    else:
         image = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80"
 
     try:
-        price = round(float(data.get("price")), 2)
-        old_price_raw = data.get("old_price")
+        price = round(float(price_raw), 2)
         old_price = round(float(old_price_raw), 2) if old_price_raw not in (None, "") else None
-        rating = round(float(data.get("rating") or 4.8), 1)
+        rating = round(float(rating_raw), 1)
     except (TypeError, ValueError):
         return jsonify({"ok": False, "error": "Fiyat veya puan değeri geçersiz."}), 400
 
