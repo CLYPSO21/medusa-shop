@@ -1,1 +1,720 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medusa Shop — Trendyol Tarzı Online Mağaza</title>
+  <style>
+    :root {
+      --primary: #f27a1a;
+      --primary-dark: #d9650b;
+      --bg: #f5f5f5;
+      --card: #ffffff;
+      --text: #222222;
+      --muted: #666666;
+      --border: #e5e5e5;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    .topbar {
+      background: #18181b;
+      color: #fff;
+      font-size: 12px;
+      padding: 6px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topbar a { color: #ffb378; font-weight: 600; }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .header-main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .logo span {
+      background: var(--primary);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 18px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      background: #f3f4f6;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .search-box input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 10px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-box button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .search-box button:hover { background: var(--primary-dark); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-outline, .btn-cart {
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+    .btn-cart {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-cart:hover { background: var(--primary-dark); }
+
+    .cart-badge {
+      background: #fff;
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .cat-bar {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px 10px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .cat-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-pill.active {
+      background: #fff4ec;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 18px auto 48px;
+      padding: 0 16px;
+    }
+
+    .hero-banner {
+      background: linear-gradient(120deg, #18181b 0%, #2b1a0e 60%, #7c3506 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero-banner h1 { font-size: 24px; margin-bottom: 6px; }
+    .hero-banner p { color: #e5e7eb; font-size: 14px; }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    }
+
+    .img-wrap {
+      position: relative;
+      height: 190px;
+      background: #fafafa;
+      overflow: hidden;
+    }
+
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .p-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 6px;
+    }
+
+    .p-cat { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .p-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .p-desc { font-size: 12px; color: var(--muted); }
+
+    .p-rating { font-size: 12px; color: #eab308; font-weight: 700; }
+    .p-rating span { color: var(--muted); font-weight: 500; }
+
+    .price-row {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .price-now { font-size: 17px; font-weight: 800; color: var(--primary); }
+    .price-old { font-size: 12px; color: #9ca3af; text-decoration: line-through; }
+
+    .add-btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .add-btn:hover { background: var(--primary-dark); }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      justify-content: flex-end;
+      z-index: 100;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      height: 100%;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .close-btn {
+      background: #f3f4f6;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #f0f0f0;
+      padding-bottom: 10px;
+    }
+
+    .qty-box { display: flex; align-items: center; gap: 6px; }
+    .qty-box button {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .form-group label { font-size: 12px; font-weight: 700; color: #374151; }
+    .form-group input, .form-group textarea, .form-group select {
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .admin-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .msg-ok {
+      background: #dcfce7;
+      color: #166534;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .msg-err {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .btn-del {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span>⚡ Medusa Shop — Hızlı kargo ve avantajlı fırsatlar</span>
+    <div>
+      <a href="/">Mağaza</a> · <a href="/admin">Admin Panel</a>
+    </div>
+  </div>
+
+  <header>
+    <div class="header-main">
+      <a href="/" class="logo"><span>M</span> Medusa Shop</a>
+
+      <div class="search-box">
+        <input id="searchInput" type="text" placeholder="Ürün, kategori veya marka ara..." />
+        <button id="searchBtn" type="button">Ara</button>
+      </div>
+
+      <div class="header-actions">
+        <a href="/admin" class="btn-outline">Yönetim</a>
+        <button id="openCartBtn" type="button" class="btn-cart">
+          Sepet <span id="cartCount" class="cart-badge">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="catBar" class="cat-bar">
+      {% for cat in categories %}
+        <button type="button" class="cat-pill {% if loop.first %}active{% endif %}" data-cat="{{ cat }}">{{ cat }}</button>
+      {% endfor %}
+    </div>
+  </header>
+
+  <div class="container">
+    {% if admin_login %}
+      <div class="admin-box" style="max-width: 420px; margin: 24px auto;">
+        <h2 style="margin-bottom: 12px;">Admin Girişi</h2>
+        {% if admin_error %}
+          <div class="msg-err">{{ admin_error }}</div>
+        {% endif %}
+        <form method="POST" action="/admin">
+          <div class="form-group">
+            <label for="password">Yönetici Şifresi</label>
+            <input id="password" name="password" type="password" placeholder="Şifreyi girin" required />
+          </div>
+          <button type="submit" class="add-btn">Giriş Yap</button>
+        </form>
+      </div>
+
+    {% elif admin_panel %}
+      <div class="admin-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+          <h2>Medusa Shop — Admin Yönetim Paneli</h2>
+          <a href="/admin/logout" class="btn-outline">Çıkış Yap</a>
+        </div>
+        <div id="adminFeedback"></div>
+        <form id="addProductForm">
+          <div class="admin-grid">
+            <div class="form-group">
+              <label>Ürün Adı *</label>
+              <input type="text" name="title" required placeholder="Örn: Gaming Mouse" />
+            </div>
+            <div class="form-group">
+              <label>Kategori *</label>
+              <input type="text" name="category" value="Elektronik" required />
+            </div>
+            <div class="form-group">
+              <label>Fiyat (TL) *</label>
+              <input type="number" step="0.01" name="price" required placeholder="499.00" />
+            </div>
+            <div class="form-group">
+              <label>Eski Fiyat (TL)</label>
+              <input type="number" step="0.01" name="old_price" placeholder="699.00" />
+            </div>
+            <div class="form-group">
+              <label>Rozet</label>
+              <input type="text" name="badge" value="Kargo Bedava" />
+            </div>
+            <div class="form-group">
+              <label>Görsel URL</label>
+              <input type="url" name="image" placeholder="https://..." />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Açıklama</label>
+            <textarea name="description" rows="2" placeholder="Ürün açıklaması..."></textarea>
+          </div>
+          <button type="submit" class="add-btn" style="max-width:220px;">+ Yeni Ürün Ekle</button>
+        </form>
+      </div>
+
+      <div class="admin-box">
+        <h3 style="margin-bottom:12px;">Mevcut Ürünler ({{ products_list|length }})</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Ürün</th>
+                <th>Kategori</th>
+                <th>Fiyat</th>
+                <th>İşlem</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in products_list %}
+                <tr>
+                  <td>#{{ p.id }}</td>
+                  <td>{{ p.title }}</td>
+                  <td>{{ p.category }}</td>
+                  <td>{{ "%.2f"|format(p.price) }} TL</td>
+                  <td><button type="button" class="btn-del" onclick="deleteProduct({{ p.id }})">Sil</button></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="admin-box">
+        <h3 style="margin-bottom:12px;">Gelen Siparişler ({{ orders_list|length }})</h3>
+        {% if orders_list %}
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kod</th>
+                  <th>Müşteri</th>
+                  <th>Telefon</th>
+                  <th>Tutar</th>
+                  <th>Durum</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for o in orders_list %}
+                  <tr>
+                    <td><strong>{{ o.order_code }}</strong></td>
+                    <td>{{ o.customer_name }}</td>
+                    <td>{{ o.phone }}</td>
+                    <td>{{ "%.2f"|format(o.total) }} TL</td>
+                    <td>{{ o.status }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p style="color:var(--muted); font-size:13px;">Henüz sipariş oluşturulmamış.</p>
+        {% endif %}
+      </div>
+
+    {% else %}
+      <div class="hero-banner">
+        <div>
+          <h1>Medusa Shop'a Hoş Geldin</h1>
+          <p>Seçili ürünlerde cazip fiyatlar, hızlı sepet yönetimi ve anında sipariş oluşturma.</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div id="resultInfo" style="font-size:13px; color:var(--muted); font-weight:600;">Ürünler yükleniyor...</div>
+        <select id="sortSelect">
+          <option value="popular">Sırala: En Popüler</option>
+          <option value="price_asc">Fiyat: Düşükten Yükseğe</option>
+          <option value="price_desc">Fiyat: Yüksekten Düşüğe</option>
+          <option value="rating">En Yüksek Puan</option>
+        </select>
+      </div>
+
+      <div id="productGrid" class="grid"></div>
+    {% endif %}
+  </div>
+
+  <div id="cartDrawer" class="drawer-backdrop">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h3>Sepetim</h3>
+        <button id="closeCartBtn" type="button" class="close-btn">✕</button>
+      </div>
+      <div id="cartItems" style="display:flex; flex-direction:column; gap:10px;"></div>
+      <div id="cartTotalBox" style="font-size:16px; font-weight:800; text-align:right; padding:8px 0;">
+        Toplam: 0.00 TL
+      </div>
+
+      <form id="orderForm">
+        <div id="orderFeedback"></div>
+        <div class="form-group">
+          <label>Ad Soyad *</label>
+          <input type="text" name="customer_name" required placeholder="Adınız Soyadınız" />
+        </div>
+        <div class="form-group">
+          <label>Telefon *</label>
+          <input type="tel" name="phone" required placeholder="05xx xxx xx xx" />
+        </div>
+        <div class="form-group">
+          <label>Teslimat Adresi *</label>
+          <textarea name="address" rows="2" required placeholder="Mahalle, sokak, kapı no, ilçe/il"></textarea>
+        </div>
+        <button type="submit" class="add-btn">Siparişi Tamamla</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const CART_KEY = "medusa_shop_cart_v1";
+    let allProducts = [];
+    let selectedCat = "Tümü";
+
+    function getCart() {
+      try { return JSON.parse(localStorage.getItem(CART_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function saveCart(cart) {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      renderCart();
+    }
+
+    function addToCart(id) {
+      const prod = allProducts.find(p => p.id === id);
+      if (!prod) return;
+      const cart = getCart();
+      const found = cart.find(item => item.id === id);
+      if (found) found.qty += 1;
+      else cart.push({ id: prod.id, title: prod.title, price: prod.price, qty: 1 });
+      saveCart(cart);
+    }
+
+    function updateQty(id, delta) {
+      const cart = getCart().map(item => {
+        if (item.id === id) return { ...item, qty: item.qty + delta };
+        return item;
+      }).filter(item => item.qty > 0);
+      saveCart(cart);
+    }
+
+    function renderCart() {
+      const cart = getCart();
+      const totalQty = cart.reduce((acc, i) => acc + i.qty, 0);
+      const totalPrice = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+
+      const countEl = document.getElementById("cartCount");
+      if (countEl) countEl.textContent = totalQty;
+
+      const itemsEl = document.getElementById("cartItems");
+      const totalBox = document.getElementById("cartTotalBox");
+      if (!itemsEl || !totalBox) return;
+
+      totalBox.textContent = `Toplam: ${totalPrice.toFixed(2)} TL`;
+
+      if (!cart.length) {
+        itemsEl.innerHTML = `<p style="color:#666; font-size:13px;">Sepetiniz şu an boş.</p>`;
+        return;
+      }
+
+      itemsEl.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div>
+            <div style="font-size:13px; font-weight:700;">${item.title}</div>
+            <div style="font-size:12px; color:#f27a1a; font-weight:700;">${(item.price * item.qty).toFixed(2)} TL</div>
+          </div>
+          <div class="qty-box">
+            <button type="button" onclick="updateQty(${item.id}, -1)">-</button>
+            <span style="font-size:13px; font-weight:700;">${item.qty}</span>
+            <button type="button" onclick="updateQty(${item.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function loadProducts() {
+      const grid = document.getElementById("productGrid");
+      if (!grid) return;
+
+      const q = document.getElementById("searchInput")?.value || "";
+      const sort = document.getElementById("sortSelect")?.value || "popular";
+      const params = new URLSearchParams({ q, category: selectedCat, sort });
+
+      const res = await fetch(`/api/products?${params.toString()}`);
+      const data = await res.json();
+      allProducts = data.products || [];
+
+      const info = document.getElementById("resultInfo");
+      if (info) info.textContent = `${allProducts.length} ürün listeleniyor`;
+
+      if (!allProducts.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; background:#fff; padding:24px; border-radius:12px; text-align:center;">Aradığınız kriterler
