@@ -603,7 +603,7 @@
       </div>
 
       <div class="toolbar">
-        <div id="resultInfo" style="font-size:13px; color:var(--muted); font-weight:600;">Ürünler yükleniyor...</div>
+        <div id="resultInfo" style="font-size:13px; color:var(--muted); font-weight:600;">Ürünler hazırlanıyor...</div>
         <select id="sortSelect">
           <option value="popular">Sırala: En Popüler</option>
           <option value="price_asc">Fiyat: Düşükten Yükseğe</option>
@@ -662,18 +662,18 @@
     }
 
     function addToCart(id) {
-      const prod = allProducts.find(p => p.id === id);
+      const prod = allProducts.find(p => Number(p.id) === Number(id));
       if (!prod) return;
       const cart = getCart();
-      const found = cart.find(item => item.id === id);
+      const found = cart.find(item => Number(item.id) === Number(id));
       if (found) found.qty += 1;
-      else cart.push({ id: prod.id, title: prod.title, price: prod.price, qty: 1 });
+      else cart.push({ id: prod.id, title: prod.title, price: Number(prod.price) || 0, qty: 1 });
       saveCart(cart);
     }
 
     function updateQty(id, delta) {
       const cart = getCart().map(item => {
-        if (item.id === id) return { ...item, qty: item.qty + delta };
+        if (Number(item.id) === Number(id)) return { ...item, qty: item.qty + delta };
         return item;
       }).filter(item => item.qty > 0);
       saveCart(cart);
@@ -681,8 +681,8 @@
 
     function renderCart() {
       const cart = getCart();
-      const totalQty = cart.reduce((acc, i) => acc + i.qty, 0);
-      const totalPrice = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+      const totalQty = cart.reduce((acc, i) => acc + (Number(i.qty) || 0), 0);
+      const totalPrice = cart.reduce((acc, i) => acc + ((Number(i.price) || 0) * (Number(i.qty) || 0)), 0);
 
       const countEl = document.getElementById("cartCount");
       if (countEl) countEl.textContent = totalQty;
@@ -702,7 +702,7 @@
         <div class="cart-item">
           <div>
             <div style="font-size:13px; font-weight:700;">${item.title}</div>
-            <div style="font-size:12px; color:#f27a1a; font-weight:700;">${(item.price * item.qty).toFixed(2)} TL</div>
+            <div style="font-size:12px; color:#f27a1a; font-weight:700;">${((Number(item.price) || 0) * (Number(item.qty) || 0)).toFixed(2)} TL</div>
           </div>
           <div class="qty-box">
             <button type="button" onclick="updateQty(${item.id}, -1)">-</button>
@@ -713,6 +713,4 @@
       `).join("");
     }
 
-    function renderCategoryBar(categories) {
-      const catBar = document.getElementById("catBar");
-      if (!catBar || !Array.isArray(categories)
+    functi
