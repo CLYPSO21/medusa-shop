@@ -11,8 +11,11 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(BASE_DIR, "store_data.json")
 
 DEFAULT_CATEGORIES = [
-    "Elektronik",
     "Oyun & Ekipman",
+    "Kadın",
+    "Erkek",
+    "Çocuk",
+    "Elektronik",
     "Giyim",
     "Ayakkabı & Çanta",
     "Ev & Yaşam",
@@ -36,7 +39,7 @@ DEFAULT_PRODUCTS = [
         "badge": "Kargo Bedava",
         "fast_delivery": True,
         "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop&q=80",
-        "description": "Düşük gecikmeli kablosuz bağlantı, yumuşak pedler ve net mikrofon kalitesi."
+        "description": "Gamer'lar için düşük gecikmeli kablosuz bağlantı, yumuşak pedler ve net mikrofon."
     },
     {
         "id": 2,
@@ -49,33 +52,137 @@ DEFAULT_PRODUCTS = [
         "badge": "Hızlı Teslimat",
         "fast_delivery": True,
         "image": "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?w=600&auto=format&fit=crop&q=80",
-        "description": "Sessiz ve tepkisel Red Switch yapısı, çoklu ışık modları ve dayanıklı tuş kapakları."
+        "description": "Sessiz ve hızlı Red Switch yapısı, RGB ışık modları ve dayanıklı tuş kapakları."
     },
     {
         "id": 3,
-        "title": "Oversize Hoodie Streetwear Pamuklu",
-        "category": "Giyim",
-        "price": 799.50,
-        "old_price": 1050.00,
-        "rating": 4.6,
-        "reviews": 129,
-        "badge": "Avantajlı Paket",
-        "fast_delivery": False,
-        "image": "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600&auto=format&fit=crop&q=80",
-        "description": "3 iplik şardonlu kumaş, modern kesim ve dört mevsim rahat kullanım."
+        "title": "Gamer XXL Kaymaz Dikişli Mousepad",
+        "category": "Oyun & Ekipman",
+        "price": 349.00,
+        "old_price": 499.00,
+        "rating": 4.8,
+        "reviews": 215,
+        "badge": "Fırsat Ürünü",
+        "fast_delivery": True,
+        "image": "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=600&auto=format&fit=crop&q=80",
+        "description": "Geniş masa alanı, pürüzsüz kontrol yüzeyi ve saçaklanmayı önleyen kenar dikişi."
     },
     {
         "id": 4,
-        "title": "Akıllı Saat AMOLED Ekran Nabız & Spor",
-        "category": "Elektronik",
-        "price": 1899.00,
-        "old_price": 2499.00,
-        "rating": 4.7,
-        "reviews": 276,
+        "title": "Kadın Omuz Çantası Minimal Deri Görünümlü",
+        "category": "Kadın",
+        "price": 689.00,
+        "old_price": 949.00,
+        "rating": 4.8,
+        "reviews": 284,
         "badge": "Kargo Bedava",
         "fast_delivery": True,
-        "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80",
-        "description": "Canlı ekran, bildirim desteği, uzun pil ömrü ve değiştirilebilir kayış."
+        "image": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&auto=format&fit=crop&q=80",
+        "description": "Günlük kombinlere uyumlu şık tasarım, iç bölmeli kullanışlı yapı ve ayarlanabilir askı."
+    },
+    {
+        "id": 5,
+        "title": "Kadın Peluş & Triko Kazak Soft Dokulu",
+        "category": "Kadın",
+        "price": 579.90,
+        "old_price": 799.90,
+        "rating": 4.7,
+        "reviews": 163,
+        "badge": "Yeni Ürün",
+        "fast_delivery": False,
+        "image": "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600&auto=format&fit=crop&q=80",
+        "description": "Yumuşak dokusuyla serin havalarda sıcak tutan rahat kalıp kadın triko kazak."
+    },
+    {
+        "id": 6,
+        "title": "Kadın Günlük Sneaker Spor Ayakkabı",
+        "category": "Kadın",
+        "price": 1129.00,
+        "old_price": 1499.00,
+        "rating": 4.7,
+        "reviews": 198,
+        "badge": "Hızlı Teslimat",
+        "fast_delivery": True,
+        "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop&q=80",
+        "description": "Hafif taban yapısı ve nefes alan üst yüzeyiyle gün boyu konfor sağlayan sneaker."
+    },
+    {
+        "id": 7,
+        "title": "Erkek Oversize Hoodie Streetwear Pamuklu",
+        "category": "Erkek",
+        "price": 799.50,
+        "old_price": 1050.00,
+        "rating": 4.8,
+        "reviews": 310,
+        "badge": "Avantajlı Paket",
+        "fast_delivery": True,
+        "image": "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600&auto=format&fit=crop&q=80",
+        "description": "3 iplik şardonlu kumaş, modern streetwear kesim ve rahat kullanım."
+    },
+    {
+        "id": 8,
+        "title": "Erkek Klasik Kol Saati Paslanmaz Çelik Kordon",
+        "category": "Erkek",
+        "price": 1349.00,
+        "old_price": 1790.00,
+        "rating": 4.9,
+        "reviews": 241,
+        "badge": "Kargo Bedava",
+        "fast_delivery": True,
+        "image": "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=600&auto=format&fit=crop&q=80",
+        "description": "Şık kadran tasarımı, dayanıklı kasa ve günlük ile özel günlere uyumlu stil."
+    },
+    {
+        "id": 9,
+        "title": "Erkek Günlük Koşu & Yürüyüş Ayakkabısı",
+        "category": "Erkek",
+        "price": 1190.00,
+        "old_price": 1550.00,
+        "rating": 4.6,
+        "reviews": 154,
+        "badge": "Fırsat Ürünü",
+        "fast_delivery": False,
+        "image": "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=600&auto=format&fit=crop&q=80",
+        "description": "Darbe emici taban ve esnek yapı ile yürüyüş, antrenman ve günlük kullanım için ideal."
+    },
+    {
+        "id": 10,
+        "title": "Çocuk RGB Işıklı & Sesli Eğlenceli Oyuncak Seti",
+        "category": "Çocuk",
+        "price": 449.00,
+        "old_price": 599.00,
+        "rating": 4.8,
+        "reviews": 177,
+        "badge": "Hızlı Teslimat",
+        "fast_delivery": True,
+        "image": "https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=600&auto=format&fit=crop&q=80",
+        "description": "Çocukların el becerilerini ve hayal gücünü destekleyen dayanıklı ve renkli set."
+    },
+    {
+        "id": 11,
+        "title": "Çocuk Okul & Günlük Sırt Çantası Su İtici",
+        "category": "Çocuk",
+        "price": 529.00,
+        "old_price": 699.00,
+        "rating": 4.7,
+        "reviews": 132,
+        "badge": "Kargo Bedava",
+        "fast_delivery": True,
+        "image": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&auto=format&fit=crop&q=80",
+        "description": "Hafif omuz askıları, suluk cebi ve defter/tablet uyumlu geniş iç hacim."
+    },
+    {
+        "id": 12,
+        "title": "Çocuk Renkli Spor Ayakkabı Cırt Cırtlı Rahat",
+        "category": "Çocuk",
+        "price": 649.00,
+        "old_price": 849.00,
+        "rating": 4.8,
+        "reviews": 189,
+        "badge": "Yeni Ürün",
+        "fast_delivery": True,
+        "image": "https://images.unsplash.com/photo-1514989940723-e8e51635b782?w=600&auto=format&fit=crop&q=80",
+        "description": "Kolay giyilip çıkarılabilen yapı, kaymaz taban ve çocuklara özel canlı renkler."
     }
 ]
 
@@ -92,6 +199,8 @@ def load_store_data():
             with open(DATA_FILE, "r", encoding="utf-8") as f:
                 raw = json.load(f)
             products = raw.get("products") if isinstance(raw.get("products"), list) else [dict(p) for p in DEFAULT_PRODUCTS]
+            if not products:
+                products = [dict(p) for p in DEFAULT_PRODUCTS]
             orders = raw.get("orders") if isinstance(raw.get("orders"), list) else []
             custom_cats = raw.get("custom_categories") if isinstance(raw.get("custom_categories"), list) else []
             MEMORY_STATE["products"] = products
