@@ -197,7 +197,8 @@ DEFAULT_PRODUCTS = [
 MEMORY_STATE = {
     "products": [dict(p) for p in DEFAULT_PRODUCTS],
     "orders": [],
-    "custom_categories": []
+    "custom_categories": [],
+    "cleared_once": False
 }
 
 
@@ -226,21 +227,30 @@ def load_store_data():
         try:
             with open(DATA_FILE, "r", encoding="utf-8") as f:
                 raw = json.load(f)
-            products = raw.get("products") if isinstance(raw.get("products"), list) else [dict(p) for p in DEFAULT_PRODUCTS]
-            if not products:
-                products = [dict(p) for p in DEFAULT_PRODUCTS]
+            cleared_once = bool(raw.get("cleared_once", MEMORY_STATE.get("cleared_once", False)))
+            if "products" in raw and isinstance(raw.get("products"), list):
+                products = raw.get("products")
+                if not products and not cleared_once:
+                    products = [dict(p) for p in DEFAULT_PRODUCTS]
+            else:
+                products = [] if cleared_once else [dict(p) for p in DEFAULT_PRODUCTS]
             orders = raw.get("orders") if isinstance(raw.get("orders"), list) else []
             custom_cats = raw.get("custom_categories") if isinstance(raw.get("custom_categories"), list) else []
             MEMORY_STATE["products"] = products
             MEMORY_STATE["orders"] = orders
             MEMORY_STATE["custom_categories"] = custom_cats
+            MEMORY_STATE["cleared_once"] = cleared_once
             return products, orders, custom_cats
         except Exception:
             pass
     return MEMORY_STATE["products"], MEMORY_STATE["orders"], MEMORY_STATE["custom_categories"]
 
 
-def save_store_data(products, orders, custom_categories):
+def save_store_data(products, orders, custom_categories, cleared_once=None):
+    if cleared_once is not None:
+        MEMORY_STATE["cleared_once"] = bool(cleared_once)
+    elif len(products) == 0:
+        MEMORY_STATE["cleared_once"] = True
     MEMORY_STATE["products"] = products
     MEMORY_STATE["orders"] = orders
     MEMORY_STATE["custom_categories"] = custom_categories
@@ -250,7 +260,8 @@ def save_store_data(products, orders, custom_categories):
                 {
                     "products": products,
                     "orders": orders,
-                    "custom_categories": custom_categories
+                    "custom_categories": custom_categories,
+                    "cleared_once": MEMORY_STATE["cleared_once"]
                 },
                 f,
                 ensure_ascii=False,
@@ -398,6 +409,17 @@ def admin_logout():
     return redirect(url_for("index"))
 
 
+@app.route("/admin/products/<int:product_id>/delete", methods=["POST"])
+def admin_delete_product_form(product_id):
+    if not is_admin():
+        return redirect(url_for("admin"))
+
+    products, orders, custom_cats = load_store_data()
+    products = [p for p in products if int(p.get("id", -1)) != product_id]
+    save_store_data(products, orders, custom_cats, cleared_once=(len(products) == 0))
+    return redirect(url_for("admin"))
+
+
 @app.route("/api/admin/products", methods=["POST"])
 def admin_add_product():
     if not is_admin():
@@ -466,7 +488,7 @@ def admin_add_product():
         "description": description
     }
     products.insert(0, new_prod)
-    save_store_data(products, orders, custom_cats)
+    save_store_data(products, orders, custom_cats, cleared_once=False)
     return jsonify({"ok": True, "product": new_prod})
 
 
@@ -481,7 +503,7 @@ def admin_delete_product(product_id):
     if len(products) == before:
         return jsonify({"ok": False, "error": "Ürün bulunamadı."}), 404
 
-    save_store_data(products, orders, custom_cats)
+    save_store_data(products, orders, custom_cats, cleared_once=(len(products) == 0))
     return jsonify({"ok": True})
 
 
