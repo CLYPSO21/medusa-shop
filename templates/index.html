@@ -449,10 +449,10 @@
       background: var(--danger);
       color: #fff;
       border: none;
-      padding: 5px 10px;
+      padding: 6px 12px;
       border-radius: 6px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
   </style>
@@ -565,7 +565,7 @@
             <label>Açıklama</label>
             <textarea name="description" rows="2" placeholder="Ürün açıklaması..."></textarea>
           </div>
-          <button type="submit" class="add-btn" style="max-width:220px;">+ Yeni Ürün Ekle</button>
+          <button id="submitProductBtn" type="submit" class="add-btn" style="max-width:220px;">+ Yeni Ürün Ekle</button>
         </form>
       </div>
 
@@ -589,7 +589,7 @@
                   <td>{{ p.title }}</td>
                   <td>{{ p.category }}</td>
                   <td>{{ "%.2f"|format(p.price) }} TL</td>
-                  <td><button type="button" class="btn-del" onclick="deleteProduct({{ p.id }})">Sil</button></td>
+                  <td><button type="button" class="btn-del del-product-btn" data-id="{{ p.id }}">Sil</button></td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -731,5 +731,4 @@
     }
 
     function updateQty(id, delta) {
-      const cart = getCart().map(item => {
-        if (Number(
+      const cart = getCart().map(item =
