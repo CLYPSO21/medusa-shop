@@ -491,11 +491,16 @@
           <div class="admin-grid">
             <div class="form-group">
               <label>Ürün Adı *</label>
-              <input type="text" name="title" required placeholder="Örn: Gaming Mouse" />
+              <input type="text" name="title" required placeholder="Örn: Kablosuz Hoparlör" />
             </div>
             <div class="form-group">
-              <label>Kategori *</label>
-              <input type="text" name="category" value="Elektronik" required />
+              <label>Kategori * (Seç veya Yeni Yaz)</label>
+              <input type="text" name="category" list="categoryOptions" value="Elektronik" required placeholder="Kategori seçin veya yazın" />
+              <datalist id="categoryOptions">
+                {% for cat in selectable_categories %}
+                  <option value="{{ cat }}"></option>
+                {% endfor %}
+              </datalist>
             </div>
             <div class="form-group">
               <label>Fiyat (TL) *</label>
@@ -507,7 +512,14 @@
             </div>
             <div class="form-group">
               <label>Rozet</label>
-              <input type="text" name="badge" value="Kargo Bedava" />
+              <input type="text" name="badge" list="badgeOptions" value="Kargo Bedava" />
+              <datalist id="badgeOptions">
+                <option value="Kargo Bedava"></option>
+                <option value="Hızlı Teslimat"></option>
+                <option value="Avantajlı Paket"></option>
+                <option value="Yeni Ürün"></option>
+                <option value="Fırsat Ürünü"></option>
+              </datalist>
             </div>
             <div class="form-group">
               <label>Görsel URL</label>
@@ -701,20 +713,6 @@
       `).join("");
     }
 
-    async function loadProducts() {
-      const grid = document.getElementById("productGrid");
-      if (!grid) return;
-
-      const q = document.getElementById("searchInput")?.value || "";
-      const sort = document.getElementById("sortSelect")?.value || "popular";
-      const params = new URLSearchParams({ q, category: selectedCat, sort });
-
-      const res = await fetch(`/api/products?${params.toString()}`);
-      const data = await res.json();
-      allProducts = data.products || [];
-
-      const info = document.getElementById("resultInfo");
-      if (info) info.textContent = `${allProducts.length} ürün listeleniyor`;
-
-      if (!allProducts.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1; background:#fff; padding:24px; border-radius:12px; text-align:center;">Aradığınız kriterler
+    function renderCategoryBar(categories) {
+      const catBar = document.getElementById("catBar");
+      if (!catBar || !Array.isArray(categories)
