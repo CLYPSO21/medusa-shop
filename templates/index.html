@@ -449,7 +449,7 @@
       background: var(--danger);
       color: #fff;
       border: none;
-      padding: 6px 12px;
+      padding: 7px 14px;
       border-radius: 6px;
       font-size: 12px;
       font-weight: 700;
@@ -589,7 +589,11 @@
                   <td>{{ p.title }}</td>
                   <td>{{ p.category }}</td>
                   <td>{{ "%.2f"|format(p.price) }} TL</td>
-                  <td><button type="button" class="btn-del del-product-btn" data-id="{{ p.id }}">Sil</button></td>
+                  <td>
+                    <form method="POST" action="/admin/products/{{ p.id }}/delete" style="display:inline;">
+                      <button type="submit" class="btn-del">Sil</button>
+                    </form>
+                  </td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -731,4 +735,257 @@
     }
 
     function updateQty(id, delta) {
-      const cart = getCart().map(item =
+      const cart = getCart().map(item => {
+        if (Number(item.id) === Number(id)) {
+          return { ...item, qty: (Number(item.qty) || 0) + delta };
+        }
+        return item;
+      }).filter(item => (Number(item.qty) || 0) > 0);
+      saveCart(cart);
+    }
+
+    function renderCart() {
+      const cart = getCart();
+      const totalQty = cart.reduce((acc, i) => acc + (Number(i.qty) || 0), 0);
+      const totalPrice = cart.reduce((acc, i) => acc + ((Number(i.price) || 0) * (Number(i.qty) || 0)), 0);
+
+      const countEl = document.getElementById("cartCount");
+      if (countEl) countEl.textContent = totalQty;
+
+      const itemsEl = document.getElementById("cartItems");
+      const totalBox = document.getElementById("cartTotalBox");
+      if (!itemsEl || !totalBox) return;
+
+      totalBox.textContent = `Toplam: ${totalPrice.toFixed(2)} TL`;
+
+      if (!cart.length) {
+        itemsEl.innerHTML = `<p style="color:#666; font-size:13px;">Sepetiniz şu an boş.</p>`;
+        return;
+      }
+
+      itemsEl.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div>
+            <div style="font-size:13px; font-weight:700;">${item.title}</div>
+            <div style="font-size:12px; color:#f27a1a; font-weight:700;">${((Number(item.price) || 0) * (Number(item.qty) || 0)).toFixed(2)} TL</div>
+          </div>
+          <div class="qty-box">
+            <button type="button" class="qty-minus" data-id="${item.id}">-</button>
+            <span style="font-size:13px; font-weight:700;">${item.qty}</span>
+            <button type="button" class="qty-plus" data-id="${item.id}">+</button>
+          </div>
+        </div>
+      `).join("");
+
+      itemsEl.querySelectorAll(".qty-minus").forEach(b => {
+        b.addEventListener("click", () => updateQty(Number(b.dataset.id), -1));
+      });
+      itemsEl.querySelectorAll(".qty-plus").forEach(b => {
+        b.addEventListener("click", () => updateQty(Number(b.dataset.id), 1));
+      });
+    }
+
+    function renderCategoryBar(categories) {
+      const catBar = document.getElementById("catBar");
+      if (!catBar || !Array.isArray(categories) || !categories.length) return;
+
+      if (!categories.includes(selectedCat)) {
+        selectedCat = "Tümü";
+      }
+
+      catBar.innerHTML = categories.map(cat => `
+        <button type="button" class="cat-pill ${cat === selectedCat ? "active" : ""}" data-cat="${cat}">${cat}</button>
+      `).join("");
+
+      catBar.querySelectorAll(".cat-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          catBar.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedCat = btn.dataset.cat || "Tümü";
+          loadProducts();
+        });
+      });
+    }
+
+    function renderProductCards(products) {
+      const grid = document.getElementById("productGrid");
+      const info = document.getElementById("resultInfo");
+      if (!grid) return;
+
+      if (info) info.textContent = `${products.length} ürün listeleniyor`;
+
+      if (!products.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; background:#fff; padding:24px; border-radius:12px; text-align:center;">Aradığınız kriterlere uygun ürün bulunamadı.</div>`;
+        return;
+      }
+
+      grid.innerHTML = products.map(p => {
+        const priceNum = Number(p.price) || 0;
+        const oldPriceNum = Number(p.old_price) || 0;
+        const imgSrc = p.image || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80";
+        return `
+          <div class="product-card" data-id="${p.id}">
+            <div class="img-wrap">
+              <img src="${imgSrc}" alt="${p.title || "Ürün"}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80'" />
+              ${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
+            </div>
+            <div class="p-body">
+              <div class="p-cat">${p.category || "Genel"}</div>
+              <div class="p-title">${p.title || "Ürün"}</div>
+              <div class="p-desc">${p.description || ""}</div>
+              <div class="p-rating">★ ${p.rating || "4.8"} <span>(${p.reviews || 1})</span></div>
+              <div class="price-row">
+                <span class="price-now">${priceNum.toFixed(2)} TL</span>
+                ${oldPriceNum > 0 ? `<span class="price-old">${oldPriceNum.toFixed(2)} TL</span>` : ""}
+              </div>
+              <button type="button" class="add-btn add-cart-btn" data-id="${p.id}">Sepete Ekle</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".add-cart-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          addToCart(Number(btn.dataset.id), btn);
+        });
+      });
+    }
+
+    async function loadProducts() {
+      const grid = document.getElementById("productGrid");
+      const info = document.getElementById("resultInfo");
+      if (!grid) return;
+
+      if (info) info.textContent = "Ürünler yükleniyor...";
+
+      try {
+        const q = document.getElementById("searchInput")?.value || "";
+        const sort = document.getElementById("sortSelect")?.value || "popular";
+        const params = new URLSearchParams({ q, category: selectedCat, sort });
+
+        const res = await fetch(`/api/products?${params.toString()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const data = await res.json();
+        allProducts = Array.isArray(data.products) ? data.products : [];
+        if (Array.isArray(data.categories) && data.categories.length) {
+          renderCategoryBar(data.categories);
+        }
+        renderProductCards(allProducts);
+      } catch (err) {
+        if (info) info.textContent = "Bağlantı yenileniyor...";
+        grid.innerHTML = `<div style="grid-column:1/-1; background:#fff; padding:20px; border-radius:12px; text-align:center;">
+          <p style="margin-bottom:10px; font-weight:600;">Ürün listesi alınırken kısa bir gecikme oldu.</p>
+          <button type="button" id="retryBtn" class="add-btn" style="max-width:180px;">Tekrar Dene</button>
+        </div>`;
+        document.getElementById("retryBtn")?.addEventListener("click", loadProducts);
+      }
+    }
+
+    document.getElementById("galleryFileInput")?.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      const box = document.getElementById("imagePreviewBox");
+      const img = document.getElementById("imagePreviewImg");
+      const txt = document.getElementById("imagePreviewText");
+      if (!file || !box || !img || !txt) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        img.src = reader.result;
+        txt.textContent = `Galeriden seçildi: ${file.name}`;
+        box.style.display = "flex";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("openCartBtn")?.addEventListener("click", () => {
+      document.getElementById("cartDrawer")?.classList.add("open");
+    });
+
+    document.getElementById("closeCartBtn")?.addEventListener("click", () => {
+      document.getElementById("cartDrawer")?.classList.remove("open");
+    });
+
+    document.getElementById("searchBtn")?.addEventListener("click", loadProducts);
+    document.getElementById("searchInput")?.addEventListener("keydown", e => {
+      if (e.key === "Enter") loadProducts();
+    });
+    document.getElementById("sortSelect")?.addEventListener("change", loadProducts);
+
+    document.querySelectorAll(".cat-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedCat = btn.dataset.cat || "Tümü";
+        loadProducts();
+      });
+    });
+
+    document.getElementById("orderForm")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      const feedback = document.getElementById("orderFeedback");
+      const cart = getCart();
+      if (!cart.length) {
+        feedback.innerHTML = `<div class="msg-err">Sepetiniz boş.</div>`;
+        return;
+      }
+
+      const fd = new FormData(e.target);
+      const payload = {
+        customer_name: fd.get("customer_name"),
+        phone: fd.get("phone"),
+        address: fd.get("address"),
+        items: cart
+      };
+
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.ok) {
+        saveCart([]);
+        e.target.reset();
+        feedback.innerHTML = `<div class="msg-ok">Siparişiniz alındı! Kod: ${data.order.order_code}</div>`;
+      } else {
+        feedback.innerHTML = `<div class="msg-err">${data.error || "Sipariş oluşturulamadı."}</div>`;
+      }
+    });
+
+    document.getElementById("addProductForm")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const fb = document.getElementById("adminFeedback");
+      const btn = document.getElementById("submitProductBtn");
+      if (fb) fb.innerHTML = `<div class="msg-ok">Kaydediliyor...</div>`;
+      if (btn) btn.disabled = true;
+
+      try {
+        const res = await fetch("/api/admin/products", {
+          method: "POST",
+          body: fd
+        });
+        const text = await res.text();
+        let data = {};
+        try { data = JSON.parse(text); } catch { data = { ok: false, error: text || `HTTP ${res.status}` }; }
+
+        if (res.ok && data.ok) {
+          if (fb) fb.innerHTML = `<div class="msg-ok">Ürün eklendi: ${data.product.title}</div>`;
+          setTimeout(() => window.location.reload(), 500);
+        } else {
+          if (fb) fb.innerHTML = `<div class="msg-err">Hata (${res.status}): ${data.error || "Ürün eklenemedi."}</div>`;
+        }
+      } catch (err) {
+        if (fb) fb.innerHTML = `<div class="msg-err">Bağlantı hatası: ${err.message}</div>`;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    renderCart();
+    loadProducts();
+  </script>
+</body>
+</html>
